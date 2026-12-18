@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mellow Workshop</title>
+<meta name="claude:search" content="A personal project hub homepage. Shows all of the owner's code projects as cards on two opposite-direction scrolling conveyor belts, plus a searchable grid with links. Dark, neon-accented look, similar to a portfolio landing page.">
+<style>
+:root{--bg:#0a1230;--card:#111d45;--text:#eaf0ff;--muted:#8fa0cc;--line:#1f3070;--acc:#5b8def;--acc2:#9db8ff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#0a1230;--card:#111d45;--text:#eaf0ff;--muted:#8fa0cc;--line:#1f3070}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+header{padding:56px 24px 28px;text-align:center}
+h1{margin:0;font-size:clamp(2rem,6vw,3.6rem);letter-spacing:-.03em}
+h1 span{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{color:var(--muted);margin:10px 0 0}
+.belt{overflow:hidden;padding:10px 0;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.track{display:flex;gap:16px;width:max-content;animation:go 40s linear infinite}
+.belt.rev .track{animation-direction:reverse;animation-duration:50s}
+.belt:hover .track{animation-play-state:paused}
+@keyframes go{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.track{animation:none}.belt{overflow-x:auto}}
+.card{display:flex;flex-direction:column;width:250px;height:190px;flex:none;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--acc)}
+.ic{font-size:1.8rem;height:44px}.ic svg{width:44px;height:44px;display:block}
+.card h3{margin:8px 0 4px;font-size:1.05rem}
+.card p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.4}
+.tag{display:inline-block;align-self:flex-start;margin-top:auto;font-size:.7rem;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--acc2) 18%,transparent);color:var(--acc2)}
+main{max-width:1000px;margin:40px auto;padding:0 20px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input{flex:1;min-width:180px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.grid .card{width:auto;position:relative}
+.set{margin-top:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font-size:.75rem;cursor:pointer;float:right}
+.set:hover{color:var(--text);border-color:var(--acc)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;padding:30px 20px 50px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mellow <span>Workshop</span></h1>
+  <p>Tools that can be useful, or just fun side projects of mine.</p>
+</header>
+
+<div class="belt"><div class="track" id="t1"></div></div>
+<div class="belt rev"><div class="track" id="t2"></div></div>
+
+<main>
+  <div class="bar"><input id="q" type="search" placeholder="Search projects..." aria-label="Search projects"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer></footer>
+
+<script>
+// Edit this list to add projects. url can be left "" and set from the page (For the Future You Know?)
+const PROJECTS=[
+ {id:"base64",icon:"🔄",name:"HTML ⇄ Base64 Converter",desc:"Convert HTML to Base64 and back.",tag:"Tool",url:""},
+ {id:"ip-logger",icon:"📍",name:"IP Logger",desc:"Single-page logger with a privacy gate and Supabase backend.",tag:"Tool",url:""},
+ {id:"webscreens",icon:"🖥️",name:"WebScreens",desc:"Screen recorder with size, audio, camera and shortcut settings.",tag:"Tool",url:""},
+ {id:"username-search",icon:"🔎",name:"Username Search",desc:"Searches the web for usernames.",tag:"Tool",url:""},
+ {id:"password-gen",icon:"🔑",name:"Password Generator",desc:"Generate strong random passwords.",tag:"Tool",url:""},
+ {id:"user-gen",icon:"👤",name:"Username Generator",desc:"Generate usernames.",tag:"Tool",url:"https://yubzs.github.io/user-gen"}
+];
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const T=(inner,c)=>`<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="48" height="48" rx="12" fill="${c}" stroke="none"/>${inner}</svg>`;
+const LOGOS={
+ "base64":T('<path d="M17 15l-9 9 9 9M31 15l9 9-9 9M26 13l-4 22"/>','#3b82f6'),
+ "ip-logger":T('<path d="M24 8c-6 0-10 4.500-10 10 0 7.500 10 20 10 20s10-12.500 10-20c0-5.500-4-10-10-10z"/><circle cx="24" cy="18" r="4" fill="#fff" stroke="none"/>','#ef4a5f'),
+ "username-search":T('<circle cx="21" cy="21" r="11"/><path d="M29 29l10 10"/><circle cx="21" cy="18" r="3" fill="#fff" stroke="none"/><path d="M15 27a6 6 0 0 1 12 0"/>','#8b5cf6'),
+ "password-gen":T('<circle cx="15" cy="24" r="6"/><path d="M21 24h19M34 24v6M40 24v5"/>','#f59e0b'),
+ "user-gen":T('<circle cx="21" cy="20" r="6" fill="#fff" stroke="none"/><path d="M9 39c0-7 5-11 12-11s12 4 12 11z" fill="#fff" stroke="none"/><path d="M38 5l1.800 4.200L44 11l-4.200 1.800L38 17l-1.800-4.200L32 11l4.200-1.800z" fill="#fff" stroke="none"/>','#10b981')
+};
+LOGOS["webscreens"]=`<img src="data:image/png;base64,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" alt="" width="44" height="44" style="display:block;border-radius:12px">`;
+const DEFAULT_URLS={"base64":"https://yubzs.github.io/h-b64","ip-logger":"https://yubzs.github.io/ip-logger","webscreens":"https://yubzs.github.io/webscreens"};
+const link=p=>store.get("url:"+p.id)||p.url||DEFAULT_URLS[p.id]||"#";
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cardHTML=p=>`<a class="card" href="${esc(link(p))}" target="_blank" rel="noopener"><div class="ic">${LOGOS[p.id]||p.icon}</div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><span class="tag">${esc(p.tag)}</span></a>`;
+function belts(){
+  const half=a=>a.concat(a).concat(a).concat(a); // repeat so the loop is seamless
+  const a=PROJECTS, b=[...PROJECTS].reverse();
+  document.getElementById("t1").innerHTML=half(a).map(cardHTML).join("")+half(a).map(cardHTML).join("");
+  document.getElementById("t2").innerHTML=half(b).map(cardHTML).join("")+half(b).map(cardHTML).join("");
+}
+function grid(){
+  const f=document.getElementById("q").value.toLowerCase();
+  const el=document.getElementById("grid");
+  el.innerHTML=PROJECTS.filter(p=>(p.name+p.desc+p.tag).toLowerCase().includes(f)).map(p=>`<div>${cardHTML(p).replace("</a>",`</a>`)}<button class="set" hidden></button></div>`).join("")||"<p style='color:var(--muted)'>No matches.</p>";
+}
+document.getElementById("grid").addEventListener("click",e=>{
+  const b=e.target.closest(".set"); if(!b) return;
+  const p=PROJECTS.find(x=>x.id===b.dataset.id);
+  if(b.dataset.open){
+    const v=b.parentNode.querySelector("input").value.trim();
+    store.set("url:"+p.id,v);belts();grid();return;
+  }
+  const i=document.createElement("input");
+  i.placeholder="https://...";i.value=link(p)==="#"?"":link(p);i.style.cssText="margin-top:8px;width:100%;font-size:.85rem";
+  b.parentNode.appendChild(i);b.textContent="Save";b.dataset.open="1";i.focus();
+  i.addEventListener("keydown",ev=>{if(ev.key==="Enter")b.click()});
+});
+document.getElementById("q").addEventListener("input",grid);
+belts();grid();
+</script>
+</body>
+</html>
