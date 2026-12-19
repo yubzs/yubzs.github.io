@@ -31,8 +31,6 @@ main{max-width:1000px;margin:40px auto;padding:0 20px}
 input{flex:1;min-width:180px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
 .grid .card{width:auto;position:relative}
-.set{margin-top:12px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:4px 10px;font-size:.75rem;cursor:pointer;float:right}
-.set:hover{color:var(--text);border-color:var(--acc)}
 footer{text-align:center;color:var(--muted);font-size:.8rem;padding:30px 20px 50px}
 </style>
 </head>
@@ -52,7 +50,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;padding:30px 20px 50
 <footer></footer>
 
 <script>
-// Edit this list to add projects. url can be left "" and set from the page (For the Future You Know?)
+// Edit this list to add projects and their URLs.
 const PROJECTS=[
  {id:"base64",icon:"🔄",name:"HTML ⇄ Base64 Converter",desc:"Convert HTML to Base64 and back.",tag:"Tool",url:""},
  {id:"ip-logger",icon:"📍",name:"IP Logger",desc:"Single-page logger with a privacy gate and Supabase backend.",tag:"Tool",url:""},
@@ -87,52 +85,9 @@ function grid(){
   const el=document.getElementById("grid");
   el.innerHTML=PROJECTS
     .filter(p=>(p.name+p.desc+p.tag).toLowerCase().includes(f))
-    .map(p=>`<div>${cardHTML(p)}<button class="set" type="button" data-id="${esc(p.id)}">Set URL</button></div>`)
+    .map(cardHTML)
     .join("")||"<p style='color:var(--muted)'>No matches.</p>";
 }
-document.getElementById("grid").addEventListener("click",e=>{
-  const b=e.target.closest(".set");
-  if(!b) return;
-
-  const p=PROJECTS.find(x=>x.id===b.dataset.id);
-  if(!p) return;
-
-  if(b.dataset.open==="1"){
-    const input=b.parentNode.querySelector(".url-editor");
-    const value=input.value.trim();
-
-    if(value){
-      let parsed;
-      try { parsed=new URL(value); } catch(err) {
-        alert("Please enter a valid URL beginning with https:// or http://.");
-        input.focus();
-        return;
-      }
-      if(parsed.protocol!=="https:" && parsed.protocol!=="http:"){
-        alert("Only http:// and https:// URLs are allowed.");
-        input.focus();
-        return;
-      }
-    }
-
-    store.set("url:"+p.id,value);
-    belts();
-    grid();
-    return;
-  }
-
-  const i=document.createElement("input");
-  i.className="url-editor";
-  i.type="url";
-  i.placeholder="https://...";
-  i.value=link(p)==="#"?"":link(p);
-  i.style.cssText="margin-top:8px;width:100%;font-size:.85rem";
-  b.parentNode.appendChild(i);
-  b.textContent="Save URL";
-  b.dataset.open="1";
-  i.focus();
-  i.addEventListener("keydown",ev=>{if(ev.key==="Enter") b.click();});
-});
 document.getElementById("q").addEventListener("input",grid);
 belts();grid();
 </script>
